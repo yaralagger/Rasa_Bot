@@ -103,9 +103,9 @@ class SentimentAnalyzer(GraphComponent, EntityExtractorMixin):
 
                 # vader returns four polarity scores: positive, negative, neutral and compound
                 # we will remove compound polarity for the sake of simplicity
-                res.pop("compound")
+                c = res["compound"]
 
-                key, value = max(res.items(), key=lambda x: x[1])
+                key = "pos" if c >= 0.05 else ("neg" if c <= -0.05 else "neu"); value = abs(c) if key != "neu" else res["neu"]
 
                 entities = [
                 {

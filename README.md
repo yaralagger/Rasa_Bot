@@ -92,8 +92,32 @@ rasa train
 <h3 style="color:blue;">Tasks:
 
 1. Try conversations where bot says 'Hey! How are you?' and the user (you) responds by saying: "I am great", "I am sad", "I am not sure", etc.
-2. Note down the confidence score for each of the utterances from the output on the Terminal. Did the chatbot response match the sentiment detected in the utterance(s)? If not, what will you update in the implementation?
+2. Note down the confidence score for each of the utterances from the output on the Terminal. Did the chatbot response match the sentiment detected in the utterance(s)? If not, what will you update in the implementation?</h3>
+
+Utterance	Intent (conf.)	Sentiment (conf.)	Bot response
+I am great	mood_user (add)	pos (0.67)	"Great, carry on!"
+I am sad	mood_user (add)	neg (0.61)	Cheer-up picture
+but now i am angry	mood_user	neg (0.53)	Cheer-up picture
+no (to "Did that help you?")	deny (0.57)	neg (1.0)	Cheer-up picture again
+yes (to "Did that help you?")	affirm (0.52)	pos (1.0)	"Great, carry on!"
+
+For clear mood statements like "I am great", "I am sad" or "I am angry", the response matched. But there were some problems:
+
+The sentiment is calculated for every message. So "yes" and "no" were treated as a mood, even though they only answered the question "Did that help you?". After "yes", the bot asked "Did that help you?" again, so the conversation went in a loop.
+"I am not sure" was classified as neutral, even though it is slightly negative.
+There are no stories for what should happen after "yes" or "no", so the bot had to guess.
+
+Improvements:
+
+Only set the sentiment slot when the intent is mood_user.
+Use VADER's compound score with thresholds instead of the highest score.
+Add stories for "yes" and "no" after "Did that help you?".
+Add more training examples to improve intent confidence.
+
+<h3 style="color:blue;">
 3. Explain your understanding of how the sentiment entity is being used to enhance the bot's responses.</h3>
+
+A custom component analyses each message with VADER and adds an entity called sentiment (pos, neg or neu). This entity automatically fills the slot sentiment_type. The response utter_response_sentiment has different versions depending on this slot. This lets the bot react to the user's mood: positive users get "Great, carry on!", negative users get a cheer-up picture. Only one intent is needed for all moods, so less training data is required. The limitation is that VADER only looks at words, not context. Short answers like "yes" or "no" can therefore be misread as a mood.
 
 ### 4. Understand bot's NLU Pipeline
 
@@ -110,6 +134,34 @@ This will start only the NLU component of the bot using the latest model and you
 - Try out different utterances and inspect the output of the NLU. 
 
 <h3 style="color:blue;">Task: List down the phrases that you tried and the entities that were extracted. What types of entities were identified?</h3>
+
+Order of the components
+
+The pipeline processes each message step by step:
+
+SpacyNLP loads a pre-trained English language model.
+SpacyTokenizer splits the sentence into words.
+SpacyFeaturizer turns the words into numbers (pre-trained word vectors).
+SentimentAnalyzer (our custom component) adds the sentiment: pos, neg or neu.
+SpacyEntityExtractor finds general entities such as names, places and dates. It is pre-trained.
+CRFEntityExtractor finds our own entities, such as service. It is trained on our data.
+EntitySynonymMapper maps synonyms to one value.
+SklearnIntentClassifier decides the intent.
+
+The pipeline combines pre-trained knowledge (spaCy) with domain-specific training on our own data (CRF and intent classifier).
+
+Phrases tested and entities extracted
+
+Phrase	Entities extracted
+I am great	sentiment: pos
+I met John in Zurich yesterday	PERSON: John, GPE: Zurich, DATE: yesterday, sentiment
+The room cost 200 dollars	MONEY: 200 dollars, sentiment
+I booked 3 nights at the Hilton	CARDINAL: 3, ORG: Hilton, sentiment
+
+Types of entities identified:
+Sentiment from the custom component. It is added to every message.
+General entities from spaCy, such as PERSON, GPE (places), DATE, MONEY, ORG and CARDINAL (numbers). They need no training data.
+Domain-specific entities from the CRF extractor, such as service. They only appear after we add our own training data.
 
 ### 5. Create a Sentiment-aware Customer Service Bot
 
@@ -179,3 +231,47 @@ Go to the Rasa widget and chat with your bot. If the interaction needs to be imp
 #### Repeat the above steps until you are satisfied with your bot. Adapt the training data, definitions or pipeline configuration and retry. Every time you change data or configuration, remember to train the bot!
 
 <h3 style="color:blue;">Task: Play the role of a happy/dissatisfied/neutral customer and interact with your sentiment-aware customer service bot.  Include the resulting conversations (most interesting) and your observations in your deliverable.</h3>
+
+
+What we changed
+
+domain.yml: We added the intent feedback, the entity service with a slot, a greeting, a question asking for feedback, a goodbye message and the response utter_thank_you_feedback, which has three versions (positive, negative, neutral). The sentiment slot is only filled when the intent is feedback. We removed unused intents and responses.
+nlu.yml: We added about 40 feedback examples (positive, negative and neutral) and marked the services in them, e.g. breakfast, WiFi or parking. We adapted the greeting examples for a hotel context.
+stories.yml: We replaced the old stories with paths for positive, negative and neutral feedback.
+sentiment.py: We changed the sentiment logic. Before, the component used the highest of the three VADER scores (neg, neu, pos). For longer sentences the neutral score was almost always the highest, so every customer got the neutral response. Now it uses VADER's compound score (≥ 0.05 = positive, ≤ −0.05 = negative, otherwise neutral).
+
+Conversations
+
+Happy customer:
+
+User: i was very happy with your service
+Bot: Thank you for your feedback! We are happy to serve you.
+Bot: Good bye and we hope to see you again.
+User: thanks
+Bot: Good bye and we hope to see you again.
+
+Dissatisfied customer:
+
+User: hi, this was the worst experience ever! i am never coming here again
+Bot: Thank you for your feedback! We will try to improve our service.
+Bot: Good bye and we hope to see you again.
+
+Neutral customer:
+
+User: i stayed here for a business trip
+Bot: Thank you for taking the time to share your thoughts.
+Bot: Good bye and we hope to see you again.
+
+Greeting:
+
+User: hi
+Bot: Thank you for your feedback!
+Bot: Good bye and we hope to see you again.
+
+Observations
+
+In our first test, every customer got the neutral response, even very positive or very negative ones. The reason was the original sentiment logic, which picked the highest score. After switching to the compound score, positive, negative and neutral feedback were all recognised correctly.
+The greeting does not work yet. When the user only says "hi", the bot answers with a generic thank-you and says goodbye instead of greeting the customer and asking for feedback. We think the reason is that the sentiment component adds an entity to every message, including "hi". The stories therefore do not match exactly, and the bot has to guess the next action. Adding fixed rules for the greeting should solve this.
+VADER counts words like "okay" as slightly positive, so "The room was okay" would get the positive response instead of the neutral one.
+Feedback with both positive and negative parts receives only one sentiment.
+The bot extracts the service (e.g. breakfast) but does not use it in the response yet. That would require a custom action.

@@ -3,95 +3,71 @@ version: "3.1"
 nlu:
 - intent: greet
   examples: |
-    - hey
-    - hello
     - hi
-    - hello there
+    - hello
+    - hey
     - good morning
     - good evening
-    - moin
-    - hey there
-    - let's go
-    - hey dude
-    - goodmorning
-    - goodevening
+    - hello there
+    - hi, I just checked out
+    - hey, I stayed at your hotel
+    - hello, I was a guest last week
+    - hi, I want to give some feedback
     - good afternoon
+    - hey there
 
 - intent: goodbye
   examples: |
-    - cu
-    - good by
-    - cee you later
-    - good night
     - bye
     - goodbye
-    - have a nice day
-    - see you around
-    - bye bye
+    - see you
     - see you later
-
-- intent: affirm
-  examples: |
-    - yes
-    - y
-    - indeed
-    - of course
-    - that sounds good
-    - correct
-
-- intent: deny
-  examples: |
-    - no
-    - n
-    - never
-    - I don't think so
-    - don't like that
-    - no way
-    - not really
-
-- intent: mood_user
-  examples: |
-    - perfect
-    - great
-    - amazing
-    - feeling like a king
-    - wonderful
-    - I am feeling very good
-    - I am great
-    - I am amazing
-    - I am going to save the world
-    - super stoked
-    - extremely good
-    - so so perfect
-    - so good
-    - so perfect
-    - my day was horrible
-    - I am sad
-    - I don't feel very well
-    - I am disappointed
-    - super sad
-    - I'm so sad
-    - sad
-    - very sad
-    - unhappy
-    - not good
-    - not very good
-    - extremly sad
-    - so saad
-    - so sad
-    - i am not sure
-    - so far so good
-    - could have been better
-
-- intent: bot_challenge
-  examples: |
-    - are you a bot?
-    - are you a human?
-    - am I talking to a bot?
-    - am I talking to a human?
+    - that's all, bye
+    - thanks, bye
+    - have a nice day
+    - bye bye
 
 - intent: feedback
   examples: |
     - [Breakfast](service) was delicious.
+    - I was very happy with my stay!
+    - The [food](service) was great, I enjoyed the [special menu](service).
+    - There were some interesting [drinks](service) at the [bar](service) which I had never tried before.
+    - The location is great, very close to the city center.
+    - The [room](service) was clean and spacious.
+    - The [staff](service) were very friendly and helpful.
+    - I loved the [spa](service), it was so relaxing.
+    - The [pool](service) was amazing.
+    - Check-in at the [reception](service) was quick and easy.
+    - The [bed](service) was really comfortable, I slept very well.
+    - The [restaurant](service) served excellent dinner.
+    - Great [service](service), I will definitely come back!
+    - The [WiFi](service) was fast and reliable.
+    - The view from the [room](service) was wonderful.
     - [WiFi](service) was very slow.
+    - It was a horrible experience for me. I will never recommend this hotel!
+    - It took very long to [park](service) my car.
+    - The valet [parking](service) was very slow.
     - Vegetarian [breakfast](service) was very limited.
+    - The [room](service) was dirty when I arrived.
+    - The [staff](service) at the [reception](service) were rude.
+    - The [air conditioning](service) did not work.
+    - The [bathroom](service) was not clean.
+    - It was very noisy at night, I could not sleep.
+    - The [food](service) at the [restaurant](service) was cold.
+    - I had to wait forever for [room service](service).
+    - The [parking](service) was too expensive.
+    - The [pool](service) was closed during my whole stay.
+    - Very disappointing, the [bed](service) was uncomfortable.
+    - The [room](service) was okay.
+    - The stay was average, nothing special.
+    - [Breakfast](service) was fine.
+    - It was an ordinary hotel stay.
+    - The [parking](service) was as expected.
+    - The [WiFi](service) worked most of the time.
+    - The location is in the suburbs.
+    - The [room](service) had a desk and a TV.
+    - I stayed for three nights for a business trip.
+    - The [restaurant](service) opens at 7 am.
+    - The [bar](service) closes at midnight.
+    - Nothing to complain about, nothing to highlight.

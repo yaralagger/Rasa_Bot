@@ -1,34 +1,60 @@
-version: "3.1"
-
 intents:
   - greet
+  - feedback
   - goodbye
-  - affirm
-  - deny
-  - mood_great
-  - mood_unhappy
-  - bot_challenge
+
+entities:
+  - sentiment
+  - service
+
+slots:
+  sentiment_type:
+    type: categorical
+    values:
+      - pos
+      - neg
+      - neu
+    influence_conversation: true
+    mappings:
+      - type: from_entity
+        entity: sentiment
+        intent: feedback
+  service:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: service
 
 responses:
   utter_greet:
-  - text: "Hey! How are you?"
+    - text: "Hello! Welcome to Sunrise Group."
 
-  utter_cheer_up:
-  - text: "Here is something to cheer you up:"
-    image: "https://i.imgur.com/nGF1K8f.jpg"
+  utter_ask_feedback:
+    - text: "Could you please share your feedback on your stay in our hotel?"
 
-  utter_did_that_help:
-  - text: "Did that help you?"
-
-  utter_happy:
-  - text: "Great, carry on!"
+  utter_thank_you_feedback:
+    - condition:
+        - type: slot
+          name: sentiment_type
+          value: pos
+      text: "Thank you for your feedback! We are happy to serve you."
+    - condition:
+        - type: slot
+          name: sentiment_type
+          value: neg
+      text: "Thank you for your feedback! We will try to improve our service."
+    - condition:
+        - type: slot
+          name: sentiment_type
+          value: neu
+      text: "Thank you for taking the time to share your thoughts."
+    - text: "Thank you for your feedback!"
 
   utter_goodbye:
-  - text: "Bye"
-
-  utter_iamabot:
-  - text: "I am a bot, powered by Rasa."
+    - text: "Good bye and we hope to see you again."
 
 session_config:
   session_expiration_time: 60
-  carry_over_slots_to_new_session: true
+  carry_over_slots_to_new_session: false
+
